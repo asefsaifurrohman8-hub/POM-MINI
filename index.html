@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasir POM MINI WAY PAY</title>
+    <!-- Kita menggunakan Tailwind CSS untuk styling agar tampilan rapi di HP -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Gaya khusus untuk area pratinjau struk agar terlihat seperti kertas struk asli */
+        .struk-preview {
+            font-family: 'Courier New', Courier, monospace;
+            white-space: pre;
+            background-color: #fdfdfd;
+            border: 1px dashed #ccc;
+            padding: 1rem;
+            font-size: 14px;
+            overflow-x: auto;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 font-sans p-4">
+
+    <div class="max-w-md mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+        <!-- Header -->
+        <div class="bg-blue-600 text-white p-4 text-center">
+            <h1 class="text-2xl font-bold">POM MINI WAY PAY</h1>
+            <p class="text-sm opacity-80">Terhubung Otomatis ke RawBT</p>
+        </div>
+
+        <div class="p-5 space-y-4">
+            <!-- Info Toko (Hanya Tampilan) -->
+            <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 text-center mb-4">
+                <p class="font-bold text-gray-800">POM MINI WAY PAY</p>
+                <p class="text-xs text-gray-500">Jl. Kp. Curug, Cibarusahkota, Kec. Cibarusah, Kabupaten Bekasi, Jawa Barat</p>
+            </div>
+
+            <!-- Pilihan BBM -->
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold mb-1 text-gray-700">Jenis BBM</label>
+                    <select id="jenisBbm" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:border-blue-500" onchange="updateHarga(); updatePreview()">
+                        <option value="Pertalite" data-harga="10000">Pertalite</option>
+                        <option value="Pertamax" data-harga="12950">Pertamax</option>
+                        <option value="Solar" data-harga="6800">Solar</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold mb-1 text-gray-700">Harga / Liter</label>
+                    <input type="number" id="hargaLiter" value="10000" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-gray-50 focus:outline-none focus:border-blue-500" oninput="hitungOtomatis('liter'); updatePreview()">
+                </div>
+            </div>
+
+            <!-- Input Pembelian -->
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 space-y-3">
+                <p class="text-sm font-semibold text-blue-800 mb-2">Input Pembelian</p>
+                
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Nominal Beli (Rupiah)</label>
+                    <div class="flex items-center">
+                        <span class="bg-gray-200 border border-gray-300 border-r-0 rounded-l-lg px-3 py-2 text-gray-600 font-bold">Rp</span>
+                        <input type="number" id="nominalBeli" class="w-full border border-gray-300 rounded-r-lg px-3 py-2 focus:outline-none focus:border-blue-500 text-lg font-bold text-blue-700" placeholder="0" oninput="hitungOtomatis('nominal'); updatePreview()">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-center">
+                    <span class="text-gray-400 text-sm italic">-- ATAU --</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-gray-600 mb-1">Jumlah Liter (L)</label>
+                    <div class="flex items-center">
+                        <input type="number" id="jumlahLiter" step="0.01" class="w-full border border-gray-300 rounded-l-lg px-3 py-2 focus:outline-none focus:border-blue-500 text-lg font-bold text-green-700" placeholder="0.00" oninput="hitungOtomatis('liter'); updatePreview()">
+                        <span class="bg-gray-200 border border-gray-300 border-l-0 rounded-r-lg px-3 py-2 text-gray-600 font-bold">Liter</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pratinjau Struk -->
+            <div class="mt-6">
+                <label class="block text-sm font-semibold mb-2 text-gray-700">Pratinjau Struk (32 Karakter)</label>
+                <div id="strukPreview" class="struk-preview flex justify-center text-center">
+                    <!-- Teks struk akan muncul di sini -->
+                </div>
+            </div>
+
+            <!-- Tombol Cetak -->
+            <button onclick="cetakRawBT()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold text-lg py-4 px-4 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 mt-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                CETAK STRUK SEKARANG
+            </button>
+            <p class="text-xs text-center text-gray-500 mt-2">*Akan langsung membuka dan memproses print di RawBT</p>
+        </div>
+    </div>
+
+    <script>
+        // Maksimal karakter per baris untuk printer thermal 58mm umumnya 32 karakter
+        const LEBAR_STRUK = 32; 
+
+        // Fungsi untuk format angka ke mata uang Rupiah
+        function formatRupiah(angka) {
+            return parseFloat(angka).toLocaleString('id-ID');
+        }
+
+        // Fungsi agar tulisan berada tepat di tengah struk
+        function rataTengah(teks) {
+            if (teks.length >= LEBAR_STRUK) return teks.substring(0, LEBAR_STRUK);
+            const spasiKiri = Math.floor((LEBAR_STRUK - teks.length) / 2);
+            const spasiKanan = LEBAR_STRUK - teks.length - spasiKiri;
+            return ' '.repeat(spasiKiri) + teks + ' '.repeat(spasiKanan);
+        }
+
+        // Fungsi agar tulisan rata kiri dan kanan (contoh: Total       Rp 10.000)
+        function rataKiriKanan(kiri, kanan) {
+            const panjangTotal = kiri.length + kanan.length;
+            if (panjangTotal >= LEBAR_STRUK) return kiri + ' ' + kanan; 
+            const spasiTengah = LEBAR_STRUK - panjangTotal;
+            return kiri + ' '.repeat(spasiTengah) + kanan;
+        }
+
+        // Fungsi update otomatis harga saat pilih dropdown BBM
+        function updateHarga() {
+            const select = document.getElementById('jenisBbm');
+            const harga = select.options[select.selectedIndex].getAttribute('data-harga');
+            document.getElementById('hargaLiter').value = harga;
+            hitungOtomatis('liter'); // Hitung ulang jika ada nominal sebelumnya
+        }
+
+        // Logika konversi otomatis Nominal <--> Liter
+        function hitungOtomatis(sumber) {
+            const hargaPerLiter = parseFloat(document.getElementById('hargaLiter').value) || 0;
+            const inputNominal = document.getElementById('nominalBeli');
+            const inputLiter = document.getElementById('jumlahLiter');
+
+            if (hargaPerLiter === 0) return;
+
+            if (sumber === 'nominal') {
+                const nominal = parseFloat(inputNominal.value) || 0;
+                const liter = nominal / hargaPerLiter;
+                inputLiter.value = liter > 0 ? liter.toFixed(2) : '';
+            } else if (sumber === 'liter') {
+                const liter = parseFloat(inputLiter.value) || 0;
+                const nominal = liter * hargaPerLiter;
+                inputNominal.value = nominal > 0 ? Math.round(nominal) : '';
+            }
+        }
+
+        // Mendapatkan waktu saat ini
+        function getWaktuSekarang() {
+            const now = new Date();
+            const tgl = String(now.getDate()).padStart(2, '0');
+            const bln = String(now.getMonth() + 1).padStart(2, '0');
+            const thn = now.getFullYear();
+            const jam = String(now.getHours()).padStart(2, '0');
+            const mnt = String(now.getMinutes()).padStart(2, '0');
+            return `${tgl}/${bln}/${thn} ${jam}:${mnt}`;
+        }
+
+        // Menggabungkan semua data menjadi satu teks struk utuh
+        function buatTeksStruk() {
+            const jenisBbm = document.getElementById('jenisBbm').value;
+            const hargaLiter = document.getElementById('hargaLiter').value || 0;
+            const liter = parseFloat(document.getElementById('jumlahLiter').value || 0).toFixed(2);
+            const totalNominal = document.getElementById('nominalBeli').value || 0;
+            const garis = '-'.repeat(LEBAR_STRUK);
+
+            let struk = '';
+            // Header Struk
+            struk += rataTengah('POM MINI WAY PAY') + '\n';
+            struk += rataTengah('Jl. Kp. Curug, Cibarusahkota') + '\n';
+            struk += rataTengah('Kec. Cibarusah, Kab. Bekasi') + '\n';
+            struk += rataTengah('Jawa Barat') + '\n';
+            struk += garis + '\n';
+            
+            // Detail Transaksi
+            struk += rataKiriKanan('Waktu', getWaktuSekarang()) + '\n';
+            struk += rataKiriKanan('Jenis BBM', jenisBbm) + '\n';
+            struk += rataKiriKanan('Harga/Ltr', 'Rp ' + formatRupiah(hargaLiter)) + '\n';
+            struk += rataKiriKanan('Volume', liter + ' L') + '\n';
+            struk += garis + '\n';
+            
+            // Total
+            struk += rataKiriKanan('TOTAL BAYAR', 'Rp ' + formatRupiah(totalNominal)) + '\n';
+            struk += garis + '\n';
+            
+            // Footer Struk
+            struk += rataTengah('Terima Kasih') + '\n';
+            struk += rataTengah('Semoga Selamat Sampai Tujuan') + '\n';
+            struk += rataTengah('--- Lunas ---') + '\n';
+            
+            // Tambah spasi bawah agar kertas naik ke batas potong
+            struk += '\n\n\n'; 
+
+            return struk;
+        }
+
+        // Update tampilan pratinjau setiap kali ada ketikan
+        function updatePreview() {
+            document.getElementById('strukPreview').textContent = buatTeksStruk();
+        }
+
+        // Fungsi sakti untuk melempar data ke aplikasi RawBT
+        function cetakRawBT() {
+            // Validasi sederhana
+            const nominal = document.getElementById('nominalBeli').value;
+            if(!nominal || nominal <= 0) {
+                alert("Masukkan nominal pembelian terlebih dahulu!");
+                return;
+            }
+
+            const teksStruk = buatTeksStruk();
+            
+            // Encode teks agar aman dilempar via URL / Intent
+            const teksEncoded = encodeURIComponent(teksStruk);
+            
+            // Format Intent khusus untuk RawBT
+            const intentUrl = `intent:${teksEncoded}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
+            
+            // Buka intent, jika di HP Android akan langsung mentrigger RawBT
+            window.location.href = intentUrl;
+        }
+
+        // Inisialisasi awal saat halaman dibuka
+        window.onload = function() {
+            updateHarga();
+            updatePreview();
+        };
+    </script>
+</body>
+</html>
+
+
